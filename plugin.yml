@@ -1,0 +1,8 @@
+name: UltraForms
+main: Amirxd\Forms\UltraForms
+version: 1.0.0
+api: 5.0.0
+author: Amirxd
+website: https://github.com/amirxdcy4455
+description: Ultimate Form System for PocketMine-MP
+license: MIT
