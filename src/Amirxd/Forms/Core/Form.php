@@ -13,15 +13,18 @@ abstract class Form implements PMForm {
     /** @var callable|null */
     private mixed $callable = null;
 
-    /** @var array<int,callable> */
+    /** @var array<mixed,callable> */
     private array $handlers = [];
+
+    protected array $indexMap = [];
 
 
     /**
-     * @param int $buttonIndex 
+     * @param mixed $buttonIndex 
      * @param callable $handler 
      */
-    public function addHandler(int $buttonIndex, callable $handler): void {
+    public function addHandler(mixed $buttonIndex, ?callable $handler = null): void {
+
         $this->handlers[$buttonIndex] = $handler;
     }
 
@@ -34,11 +37,11 @@ abstract class Form implements PMForm {
 
    
 
-    public function getHandler(?int $index = null): mixed {
+    public function getHandler(mixed $index = null): mixed {
         if ($index !== null) {
             return $this->handlers[$index] ?? null;
         }
-        return $this->handlers;
+        return null;
     }
 
     public function getCallable(): ?callable {
@@ -49,12 +52,30 @@ abstract class Form implements PMForm {
     public function handleResponse(Player $player, mixed $data): void {
         if ($data === null) return;
 
-        if (isset($this->handlers[$data])) {
+        $this->validateAndConvert($data);
+
+        if (isset($this->handlers[$data]) and $this->handlers[$data] !== null) {
             $this->handlers[$data]($player);
         }
 
         if ($this->callable !== null) {
             ($this->callable)($player, $data);
+        }
+    }
+
+    protected function validateAndConvert(mixed &$data): void {
+        if ($data !== null) {
+            if (!is_int($data)) {
+                throw new \InvalidArgumentException("Expected integer response, got " . gettype($data));
+            }
+
+            $count = count($this->formData["buttons"] ?? []);
+
+            if ($data >= $count || $data < 0) {
+                throw new \OutOfRangeException("Button $data does not exist");
+            }
+
+            $data = $this->indexMap[$data] ?? $data;
         }
     }
 

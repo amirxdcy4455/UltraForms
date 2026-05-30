@@ -2,24 +2,28 @@
 
 namespace Amirxd\Forms;
 
+use Amirxd\Forms\Core\Form;
+use Amirxd\Forms\Core\FormTypes;
+use Amirxd\Forms\Core\SimpleForm;
 use pocketmine\plugin\PluginBase;
-use pocketmine\utils\SingletonTrait;
 use pocketmine\utils\TextFormat;
 
 class UltraForms extends PluginBase {
-    use SingletonTrait {
-        make as private;
-        reset as private;
-        setInstance as private;
-    }
     
     public function onEnable(): void {
-        self::setInstance($this);
         $this->getLogger()->info(TextFormat::GREEN . "UltraForms v" . $this->getDescription()->getVersion() . " loaded!");
     }
     
     public function onDisable(): void {
         $this->getLogger()->info(TextFormat::RED . "UltraForms disabled!");
-        self::reset();
     }
+
+    public static function create(string $type, ?callable $handler = null):?Form{
+        return match($type){
+            FormTypes::SIMPLE => new SimpleForm($handler),
+            default => null
+        };
+    }
+
+
 }
