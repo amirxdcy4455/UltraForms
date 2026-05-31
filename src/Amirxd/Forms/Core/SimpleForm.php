@@ -58,4 +58,20 @@ class SimpleForm extends Form{
         
         return $this;
     }
+
+    protected function validateAndConvert(mixed &$data): void {
+        if ($data !== null) {
+            if (!is_int($data)) {
+                throw new \InvalidArgumentException("Expected integer response, got " . gettype($data));
+            }
+
+            $count = count($this->formData["buttons"] ?? []);
+
+            if ($data >= $count || $data < 0) {
+                throw new \OutOfRangeException("Button $data does not exist");
+            }
+
+            $data = $this->indexMap[$data] ?? $data;
+        }
+    }
 }

@@ -2,6 +2,7 @@
 
 namespace Amirxd\Forms;
 
+use Amirxd\Forms\Core\CustomForm;
 use Amirxd\Forms\Core\Form;
 use Amirxd\Forms\Core\FormTypes;
 use Amirxd\Forms\Core\SimpleForm;
@@ -21,6 +22,7 @@ class UltraForms extends PluginBase {
     public static function create(string $type, ?callable $handler = null):?Form{
         return match($type){
             FormTypes::SIMPLE => new SimpleForm($handler),
+            FormTypes::CUSTOM => new CustomForm($handler),
             default => null
         };
     }

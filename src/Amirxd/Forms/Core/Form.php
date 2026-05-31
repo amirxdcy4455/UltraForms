@@ -11,7 +11,7 @@ abstract class Form implements PMForm {
     protected array $formData = [];
 
     /** @var callable|null */
-    private mixed $callable = null;
+    protected mixed $callable = null;
 
     /** @var array<mixed,callable> */
     private array $handlers = [];
@@ -48,7 +48,6 @@ abstract class Form implements PMForm {
         return $this->callable;
     }
 
-    #[Override]
     public function handleResponse(Player $player, mixed $data): void {
         if ($data === null) return;
 
@@ -63,21 +62,7 @@ abstract class Form implements PMForm {
         }
     }
 
-    protected function validateAndConvert(mixed &$data): void {
-        if ($data !== null) {
-            if (!is_int($data)) {
-                throw new \InvalidArgumentException("Expected integer response, got " . gettype($data));
-            }
-
-            $count = count($this->formData["buttons"] ?? []);
-
-            if ($data >= $count || $data < 0) {
-                throw new \OutOfRangeException("Button $data does not exist");
-            }
-
-            $data = $this->indexMap[$data] ?? $data;
-        }
-    }
+    protected function validateAndConvert(mixed &$data): void {}
 
     #[Override]
     public function jsonSerialize(): mixed {
